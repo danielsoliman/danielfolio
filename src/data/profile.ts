@@ -28,7 +28,14 @@ type PastProject = {
 
 export const profile = {
 	name: "Daniel Soliman",
-	headline: "Senior construction scheduler in Miami. I build software for the people who plan and build.",
+	headline: {
+		role: "Construction Planner and",
+		link: {
+			label: "Front-End Engineer",
+			href: "https://www.indeed.com/career-advice/finding-a-job/front-end-engineer",
+		},
+		pitch: "I'm obsessed with helping construction projects finish early and under budget. I've got the track record to prove it.",
+	},
 	location: "Miami, FL",
 	avatar: "/images/daniels.jpg",
 	cv: "/cv_daniel_soliman.pdf",

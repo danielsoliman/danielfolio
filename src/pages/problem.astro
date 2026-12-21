@@ -1,13 +1,9 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
-import Content from './execution.mdx';
+import BlogPost from "@/layouts/BlogPost.astro";
+import { problemPage } from "@/data/pages";
+import Content from "./execution.mdx";
 ---
 
-<Layout
-	title="Planning for execution"
-	description="Are we planning to fail, or failing to plan?"
-	pubDate={new Date('April 08 2025')}
-	heroImage="/blog-placeholder-about.jpg"
->
+<BlogPost {...problemPage}>
 	<Content />
-</Layout>
+</BlogPost>
