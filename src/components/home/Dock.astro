@@ -1,0 +1,88 @@
+---
+import HomeIcon from "@tabler/icons/outline/home.svg";
+import BlogIcon from "@tabler/icons/outline/notebook.svg";
+import LinkedInIcon from "@tabler/icons/outline/brand-linkedin.svg";
+import GitHubIcon from "@tabler/icons/outline/brand-github.svg";
+import CvIcon from "@tabler/icons/outline/file-cv.svg";
+import SunIcon from "@tabler/icons/outline/sun.svg";
+import MoonIcon from "@tabler/icons/outline/moon.svg";
+import { profile } from "@/data/profile";
+
+const groups = [
+	[
+		{ label: "Home", href: "/", Icon: HomeIcon },
+		{ label: "Blog", href: "/blog", Icon: BlogIcon },
+	],
+	[
+		{ ...profile.social.linkedin, Icon: LinkedInIcon },
+		{ ...profile.social.github, Icon: GitHubIcon },
+		{ label: "CV", href: profile.cv, Icon: CvIcon },
+	],
+];
+
+const itemClass =
+	"dock-item group relative flex size-10 items-center justify-center rounded-full border bg-background text-muted-foreground transition-[scale,color,background-color] duration-200 hover:bg-muted hover:text-foreground focus-visible:text-foreground";
+const tooltipClass =
+	"pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded-lg bg-foreground px-3 py-1 text-xs whitespace-nowrap text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100";
+---
+
+<nav
+	aria-label="Main"
+	class="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center">
+	<ul
+		class="pointer-events-auto flex h-14 items-center gap-2 rounded-full border bg-background/85 p-2 shadow-lg shadow-foreground/5 backdrop-blur-xl">
+		{
+			groups.map((items, index) => (
+				<>
+					{index > 0 && <li aria-hidden="true" class="h-2/3 w-px bg-border" />}
+					{items.map(({ label, href, Icon }) => {
+						const external = href.startsWith("http");
+						return (
+							<li class="dock-slot">
+								<a
+									href={href}
+									class={itemClass}
+									target={external ? "_blank" : undefined}
+									rel={external ? "noopener noreferrer" : undefined}>
+									<Icon class="size-5" aria-hidden="true" />
+									<span class="sr-only">{label}</span>
+									<span aria-hidden="true" class={tooltipClass}>
+										{label}
+									</span>
+								</a>
+							</li>
+						);
+					})}
+				</>
+			))
+		}
+		<li aria-hidden="true" class="h-2/3 w-px bg-border"></li>
+		<li class="dock-slot">
+			<button type="button" class={itemClass} data-theme-toggle>
+				<SunIcon class="size-5 dark:hidden" aria-hidden="true" />
+				<MoonIcon class="hidden size-5 dark:block" aria-hidden="true" />
+				<span class="sr-only">Toggle theme</span>
+				<span aria-hidden="true" class={tooltipClass}>Theme</span>
+			</button>
+		</li>
+	</ul>
+</nav>
+
+<style>
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.dock-slot:hover .dock-item {
+			scale: 1.3;
+		}
+		.dock-slot:has(+ .dock-slot:hover) .dock-item,
+		.dock-slot:hover + .dock-slot .dock-item {
+			scale: 1.12;
+		}
+	}
+</style>
+
+<script>
+	document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+		const dark = document.documentElement.classList.toggle("dark");
+		localStorage.setItem("theme", dark ? "dark" : "light");
+	});
+</script>

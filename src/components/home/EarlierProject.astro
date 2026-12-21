@@ -1,0 +1,20 @@
+---
+import type { profile } from "@/data/profile";
+
+type Props = (typeof profile.earlier)[number];
+
+const project = Astro.props;
+const isLink = "href" in project;
+const Row = isLink ? "a" : "div";
+const linkProps = isLink ? { href: project.href, target: "_blank", rel: "noopener noreferrer" } : {};
+---
+
+<Row {...linkProps} class="group flex items-baseline justify-between gap-4 py-3">
+	<span class="flex flex-col gap-0.5">
+		<span class:list={["font-semibold", isLink && "group-hover:underline group-hover:underline-offset-4"]}>
+			{project.name}
+		</span>
+		<span class="text-sm text-muted-foreground">{project.summary}</span>
+	</span>
+	{"outcome" in project && <span class="flex-none text-xs text-muted-foreground">{project.outcome}</span>}
+</Row>
