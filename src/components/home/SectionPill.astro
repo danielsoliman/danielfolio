@@ -1,0 +1,13 @@
+---
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="flex w-full items-center">
+	<div class="h-px flex-1 bg-linear-to-r from-transparent from-5% via-border via-95% to-transparent"></div>
+	<span class="rounded-xl bg-foreground px-4 py-1 text-sm font-semibold text-background">{label}</span>
+	<div class="h-px flex-1 bg-linear-to-l from-transparent from-5% via-border via-95% to-transparent"></div>
+</div>

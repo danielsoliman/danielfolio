@@ -1,0 +1,112 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<flickering-grid class:list={["block size-full text-foreground", className]}>
+	<canvas class="pointer-events-none block"></canvas>
+</flickering-grid>
+
+<script>
+	const SQUARE = 2;
+	const GAP = 2;
+	const PITCH = SQUARE + GAP;
+	const MAX_OPACITY = 0.3;
+	const FLICKER_PER_SECOND = 0.3;
+
+	class FlickeringGrid extends HTMLElement {
+		#frame = 0;
+		#observers: { disconnect(): void }[] = [];
+
+		connectedCallback() {
+			const canvas = this.querySelector("canvas");
+			const context = canvas?.getContext("2d");
+			if (!canvas || !context) return;
+
+			let cols = 0;
+			let rows = 0;
+			let squares = new Float32Array();
+			let color = "";
+			let visible = false;
+			let last = 0;
+
+			const readColor = () => {
+				color = getComputedStyle(this).color;
+			};
+
+			const resize = () => {
+				const dpr = window.devicePixelRatio || 1;
+				const { clientWidth: width, clientHeight: height } = this;
+				canvas.width = width * dpr;
+				canvas.height = height * dpr;
+				canvas.style.width = `${width}px`;
+				canvas.style.height = `${height}px`;
+				context.setTransform(dpr, 0, 0, dpr, 0, 0);
+				cols = Math.floor(width / PITCH);
+				rows = Math.floor(height / PITCH);
+				squares = Float32Array.from({ length: cols * rows }, () => Math.random() * MAX_OPACITY);
+			};
+
+			const draw = () => {
+				context.clearRect(0, 0, canvas.width, canvas.height);
+				context.fillStyle = color;
+				for (let col = 0; col < cols; col++) {
+					for (let row = 0; row < rows; row++) {
+						context.globalAlpha = squares[col * rows + row];
+						context.fillRect(col * PITCH, row * PITCH, SQUARE, SQUARE);
+					}
+				}
+				context.globalAlpha = 1;
+			};
+
+			const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+			const tick = (time: number) => {
+				const seconds = last ? (time - last) / 1000 : 0;
+				last = time;
+				for (let i = 0; i < squares.length; i++) {
+					if (Math.random() < FLICKER_PER_SECOND * seconds) squares[i] = Math.random() * MAX_OPACITY;
+				}
+				draw();
+				if (visible && !reducedMotion) this.#frame = requestAnimationFrame(tick);
+			};
+
+			const start = () => {
+				cancelAnimationFrame(this.#frame);
+				last = 0;
+				this.#frame = requestAnimationFrame(tick);
+			};
+
+			readColor();
+			resize();
+
+			const resizeObserver = new ResizeObserver(() => {
+				resize();
+				start();
+			});
+			const themeObserver = new MutationObserver(() => {
+				readColor();
+				draw();
+			});
+			const viewObserver = new IntersectionObserver(([entry]) => {
+				visible = entry.isIntersecting;
+				if (visible) start();
+			});
+
+			resizeObserver.observe(this);
+			themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+			viewObserver.observe(this);
+			this.#observers = [resizeObserver, themeObserver, viewObserver];
+		}
+
+		disconnectedCallback() {
+			cancelAnimationFrame(this.#frame);
+			this.#observers.forEach((observer) => observer.disconnect());
+		}
+	}
+
+	customElements.define("flickering-grid", FlickeringGrid);
+</script>
