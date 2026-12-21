@@ -21,20 +21,20 @@ const groups = [
 ];
 
 const itemClass =
-	"dock-item group relative flex size-10 items-center justify-center rounded-full border bg-background text-muted-foreground transition-[scale,color,background-color] duration-200 hover:bg-muted hover:text-foreground focus-visible:text-foreground";
+	"dock-item group relative flex size-10 items-center justify-center rounded-full text-background/75 transition-[scale,color,background-color] duration-200 hover:bg-background/15 hover:text-background focus-visible:text-background";
 const tooltipClass =
-	"pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded-lg bg-foreground px-3 py-1 text-xs whitespace-nowrap text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100";
+	"pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded-lg border bg-background px-3 py-1 text-xs whitespace-nowrap text-foreground shadow-md opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100";
 ---
 
 <nav
 	aria-label="Main"
 	class="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center">
 	<ul
-		class="pointer-events-auto flex h-14 items-center gap-2 rounded-full border bg-background/85 p-2 shadow-lg shadow-foreground/5 backdrop-blur-xl">
+		class="pointer-events-auto flex h-14 items-center gap-2 rounded-full bg-foreground p-2 shadow-xl shadow-foreground/25">
 		{
 			groups.map((items, index) => (
 				<>
-					{index > 0 && <li aria-hidden="true" class="h-2/3 w-px bg-border" />}
+					{index > 0 && <li aria-hidden="true" class="h-2/3 w-px bg-background/20" />}
 					{items.map(({ label, href, Icon }) => {
 						const external = href.startsWith("http");
 						return (
@@ -56,7 +56,7 @@ const tooltipClass =
 				</>
 			))
 		}
-		<li aria-hidden="true" class="h-2/3 w-px bg-border"></li>
+		<li aria-hidden="true" class="h-2/3 w-px bg-background/20"></li>
 		<li class="dock-slot">
 			<button type="button" class={itemClass} data-theme-toggle>
 				<SunIcon class="size-5 dark:hidden" aria-hidden="true" />

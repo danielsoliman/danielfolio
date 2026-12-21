@@ -4,10 +4,13 @@ import FlickeringGrid from "@/components/home/FlickeringGrid.astro";
 import ProductCard from "@/components/home/ProductCard.astro";
 import SectionPill from "@/components/home/SectionPill.astro";
 import WorkTimeline from "@/components/home/WorkTimeline.astro";
+import PostList from "@/components/blog/PostList.astro";
+import { getPosts } from "@/data/posts";
 import Site from "@/layouts/Site.astro";
 import { profile } from "@/data/profile";
 
 const firstName = profile.name.split(" ")[0];
+const latestPosts = (await getPosts()).slice(0, 3);
 const fadeMask = "mask-image: linear-gradient(to bottom, black, transparent)";
 ---
 
@@ -99,7 +102,15 @@ const fadeMask = "mask-image: linear-gradient(to bottom, black, transparent)";
 		</ul>
 	</section>
 
-	<section id="contact" class="blur-fade relative rounded-xl border p-10" style="--step: 12">
+	<section id="writing" class="blur-fade flex flex-col gap-6" style="--step: 12">
+		<SectionPill label="Writing" />
+		<PostList posts={latestPosts} />
+		<a href="/blog" class="self-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+			All posts →
+		</a>
+	</section>
+
+	<section id="contact" class="blur-fade relative rounded-xl border p-10" style="--step: 13">
 		<span
 			class="absolute -top-4 left-1/2 z-10 -translate-x-1/2 rounded-xl bg-foreground px-4 py-1 text-sm font-semibold text-background">
 			Contact

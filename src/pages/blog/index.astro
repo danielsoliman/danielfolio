@@ -1,13 +1,9 @@
 ---
-import { getCollection } from "astro:content";
-import FormattedDate from "@/components/FormattedDate.astro";
+import PostList from "@/components/blog/PostList.astro";
 import Site from "@/layouts/Site.astro";
-import { problemPage } from "@/data/pages";
+import { getPosts } from "@/data/posts";
 
-const posts = (await getCollection("blog"))
-	.map(({ id, data }) => ({ href: `/blog/${id}/`, ...data }))
-	.concat(problemPage)
-	.sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+const posts = await getPosts();
 ---
 
 <Site title="Blog | Daniel Soliman" description="Notes on planning, scheduling and execution in construction.">
@@ -21,21 +17,7 @@ const posts = (await getCollection("blog"))
 		</a>
 	</header>
 
-	<ul class="blur-fade flex flex-col divide-y" style="--step: 2">
-		{
-			posts.map((post) => (
-				<li>
-					<a href={post.href} class="group flex items-baseline justify-between gap-4 py-4">
-						<span class="flex flex-col gap-1">
-							<span class="font-semibold group-hover:underline group-hover:underline-offset-4">{post.title}</span>
-							<span class="text-sm text-muted-foreground">{post.description}</span>
-						</span>
-						<span class="flex-none text-xs text-muted-foreground tabular-nums">
-							<FormattedDate date={post.pubDate} />
-						</span>
-					</a>
-				</li>
-			))
-		}
-	</ul>
+	<div class="blur-fade" style="--step: 2">
+		<PostList posts={posts} />
+	</div>
 </Site>
