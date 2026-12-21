@@ -1,49 +1,31 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { getEntry } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
-import BlogFooter from '../components/BlogFooter.astro';
+import type { CollectionEntry } from "astro:content";
+import FormattedDate from "@/components/FormattedDate.astro";
+import Prose from "@/components/Prose.astro";
+import ShareLinks from "@/components/blog/ShareLinks.astro";
+import Site from "@/layouts/Site.astro";
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = Pick<CollectionEntry<"blog">["data"], "title" | "description" | "pubDate" | "updatedDate">;
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate } = Astro.props;
 ---
 
-<html lang="en">
-	<head>
-		<BaseHead title={title} description={description} />
-	</head>
-
-	<body class="antialiased max-w-4xl mx-4 mt-8 lg:mx-auto">
-		<Header />
-		<main>
-			<article>
-				<div class="prose">
-					<div class="title">
-						<h1 class="text-5xl pb-8">{title}</h1>
-						<div class="date mb-2 text-base text-neutral-600 dark:text-neutral-400">
-							<FormattedDate date={pubDate} />
-							{
-								updatedDate ? (
-									<div>
-										Last updated on <FormattedDate date={updatedDate} />
-									</div>
-								) : null
-							}
-						</div>
-						{description ? <div class="mb-16 text-base text-neutral-600 dark:text-neutral-400">{description}</div> : null}
-						<div ></div>
-					</div>
-					<slot />
-				</div>
-				<div class="mt-16 mb-8">
-					<BlogFooter title={title}/>
-				</div>
-			</article>
-		</main>
-		<Footer />
-	</body>
-</html>
+<Site title={`${title} | Daniel Soliman`} description={description}>
+	<article class="flex flex-col gap-10">
+		<header class="blur-fade flex flex-col gap-3">
+			<a href="/blog" class="text-sm text-muted-foreground hover:text-foreground">← Blog</a>
+			<h1 class="text-3xl font-semibold tracking-tighter text-balance sm:text-4xl">{title}</h1>
+			<p class="text-muted-foreground md:text-lg">{description}</p>
+			<p class="text-xs text-muted-foreground tabular-nums">
+				<FormattedDate date={pubDate} />
+				{updatedDate && <>· Updated <FormattedDate date={updatedDate} /></>}
+			</p>
+		</header>
+		<div class="blur-fade" style="--step: 2">
+			<Prose>
+				<slot />
+			</Prose>
+		</div>
+		<ShareLinks title={title} />
+	</article>
+</Site>

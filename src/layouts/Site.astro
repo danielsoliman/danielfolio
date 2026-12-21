@@ -1,0 +1,36 @@
+---
+import BaseHead from "@/components/BaseHead.astro";
+import Dock from "@/components/home/Dock.astro";
+import FlickeringGrid from "@/components/home/FlickeringGrid.astro";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/consts";
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { title = SITE_TITLE, description = SITE_DESCRIPTION } = Astro.props;
+---
+
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} />
+		<script is:inline>
+			const theme =
+				localStorage.getItem("theme") ??
+				(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.classList.toggle("dark", theme === "dark");
+		</script>
+	</head>
+	<body class="relative min-h-dvh bg-background font-sans text-foreground antialiased">
+		<div
+			class="absolute inset-x-0 top-0 h-25 overflow-hidden"
+			style="mask-image: linear-gradient(to bottom, black, transparent)">
+			<FlickeringGrid />
+		</div>
+		<main class="relative mx-auto flex max-w-2xl flex-col gap-14 px-6 py-12 pb-28 sm:py-24">
+			<slot />
+		</main>
+		<Dock />
+	</body>
+</html>

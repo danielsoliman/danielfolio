@@ -1,44 +1,23 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
-import { getCollection } from 'astro:content';
-import FormattedDate from '../../components/FormattedDate.astro';
-import "../../styles/global.css";
+import PostList from "@/components/blog/PostList.astro";
+import Site from "@/layouts/Site.astro";
+import { getPosts } from "@/data/posts";
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getPosts();
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body class="antialiased max-w-4xl mx-4 mt-8 lg:mx-auto">
-		<Header />
-		<main>
-			<section class="mb-8">
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									<h1 class="title font-semibold text-2xl tracking-tighter">{post.data.title}</h1>
-									
-									<p class="text-sm text-neutral-600 dark:text-neutral-400">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-									<div class="flex justify-between items-center mt-2 mb-8 text-sm"></div>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+<Site title="Blog | Daniel Soliman" description="Notes on planning, scheduling and execution in construction.">
+	<header class="blur-fade flex items-end justify-between gap-4">
+		<div class="flex flex-col gap-2">
+			<h1 class="text-3xl font-semibold tracking-tighter sm:text-4xl">Blog</h1>
+			<p class="text-muted-foreground">Notes on planning, scheduling and execution.</p>
+		</div>
+		<a href="/rss.xml" class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+			RSS
+		</a>
+	</header>
+
+	<div class="blur-fade" style="--step: 2">
+		<PostList posts={posts} />
+	</div>
+</Site>
