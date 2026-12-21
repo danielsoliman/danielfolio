@@ -52,7 +52,7 @@ const fadeMask = "mask-image: linear-gradient(to bottom, black, transparent)";
 		<div class="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
 			{
 				profile.building.map((product, index) => (
-					<div class:list={["blur-fade", index === 0 && "sm:col-span-2"]} style={`--step: ${6 + index}`}>
+					<div class:list={[index === 0 && "sm:col-span-2"]}>
 						<ProductCard {...product} />
 					</div>
 				))
